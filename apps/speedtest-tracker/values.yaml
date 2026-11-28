@@ -8,7 +8,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/linuxserver/speedtest-tracker
-          tag: 1.15.1
+          tag: 1.15.2
         env:
           PUID: "1000"
           PGID: "1000"
