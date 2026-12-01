@@ -450,11 +450,6 @@ configMaps:
               href: https://pocket-id.autostack.ovh
               description: Gestion des identités
               ping: https://pocket-id.autostack.ovh
-          - Argo CD:
-              icon: argo-cd.png
-              href: https://argocd.autostack.ovh
-              description: Déploiements Kubernetes (GitOps)
-              ping: https://argocd.autostack.ovh
 
         - Monitoring:
           - Grafana:
@@ -478,14 +473,15 @@ configMaps:
               href: https://git.autostack.ovh
               description: Forge Git
               ping: https://git.autostack.ovh
-          - CI:
-              icon: mdi-rocket-launch
-              href: https://git.autostack.ovh/Susu/Homelab-infra/actions
-              description: Pipelines Forgejo Actions
           - Renovate:
               icon: renovate.png
               href: https://git.autostack.ovh/Susu/Homelab-infra/issues?q=Dependency+Dashboard
               description: Mises à jour des dépendances
+          - Argo CD:
+              icon: argo-cd.png
+              href: https://argocd.autostack.ovh
+              description: Déploiements Kubernetes (GitOps)
+              ping: https://argocd.autostack.ovh
           - Infisical:
               icon: infisical.png
               href: https://pass.autostack.ovh
