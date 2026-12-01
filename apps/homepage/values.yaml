@@ -420,11 +420,21 @@ configMaps:
         ################
 
         - Infrastructure:
-          - Proxmox:
+          - Proxmox pve:
               icon: proxmox.png
               href: https://192.168.129.110:8006
-              description: Proxmox
+              description: Proxmox - prod
               ping: https://192.168.129.110:8006
+          - Proxmox pve-dev:
+              icon: proxmox.png
+              href: https://192.168.129.100:8006
+              description: Proxmox - dev
+              ping: https://192.168.129.100:8006
+          - Proxmox pve-dev-2:
+              icon: proxmox.png
+              href: https://192.168.129.102:8006
+              description: Proxmox - dev 2
+              ping: https://192.168.129.102:8006
           - Portainer:
               icon: portainer.png
               href: https://portainer.dev.autostack.ovh
@@ -440,6 +450,11 @@ configMaps:
               href: https://pocket-id.autostack.ovh
               description: Gestion des identités
               ping: https://pocket-id.autostack.ovh
+          - Argo CD:
+              icon: argo-cd.png
+              href: https://argocd.autostack.ovh
+              description: Déploiements Kubernetes (GitOps)
+              ping: https://argocd.autostack.ovh
 
         - Monitoring:
           - Grafana:
@@ -478,14 +493,13 @@ configMaps:
               ping: https://pass.autostack.ovh
 
         - Traefik:
-          - Traefik Master:
+          # No widget: the dashboard is behind TinyAuth, which answers the
+          # widget's API calls with 401
+          - Traefik k3s:
               icon: traefik.png
-              href: https://traefik.master.autostack.ovh
-              description: Traefik - master
-              ping: https://traefik.master.autostack.ovh
-              widget:
-                type: traefik
-                url: https://traefik.master.autostack.ovh
+              href: https://traefik.autostack.ovh/dashboard/
+              description: Traefik - k3s
+              ping: https://traefik.autostack.ovh
           - Traefik Media:
               icon: traefik.png
               href: https://traefik.media.autostack.ovh
@@ -510,11 +524,6 @@ configMaps:
                 href: https://zerobyte.dev.autostack.ovh
                 description: Sauvegardes fichiers
                 ping: https://zerobyte.dev.autostack.ovh
-            - RustFS:
-                icon: rustfs.png
-                href: https://bucket.autostack.ovh
-                description: Stockage objet S3
-                ping: https://bucket.autostack.ovh
           - Network:
             - PiHole:
                 icon: pi-hole.svg
