@@ -50,3 +50,15 @@ spec:
     podDisruptionBudget:
       enabled: true
       minAvailable: 1
+
+    # Dashboard at traefik.autostack.ovh behind TinyAuth (api.dashboard is on
+    # by default). websecure has entrypoint-level TLS, so the route needs no
+    # tls section and gets the default wildcard certificate
+    ingressRoute:
+      dashboard:
+        enabled: true
+        matchRule: Host(`traefik.autostack.ovh`)
+        entryPoints: [websecure]
+        middlewares:
+          - name: forwardauth
+            namespace: tinyauth-media
