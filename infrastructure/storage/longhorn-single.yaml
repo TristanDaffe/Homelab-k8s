@@ -4,6 +4,10 @@ apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:
   name: longhorn-single
+  annotations:
+    # Parameters are immutable: Force+Replace makes Argo CD recreate the class
+    # when they change (existing PVs are not affected)
+    argocd.argoproj.io/sync-options: Force=true,Replace=true
 provisioner: driver.longhorn.io
 allowVolumeExpansion: true
 reclaimPolicy: Delete
@@ -13,3 +17,6 @@ parameters:
   dataLocality: best-effort
   staleReplicaTimeout: "30"
   fsType: ext4
+  # Not backed up: a recurring-job label keeps Longhorn's "default" group
+  # (the backup jobs) off these volumes. The group has no jobs
+  recurringJobSelector: '[{"name":"no-backup","isGroup":true}]'

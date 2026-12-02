@@ -473,10 +473,11 @@ configMaps:
               href: https://git.autostack.ovh
               description: Forge Git
               ping: https://git.autostack.ovh
-          - Renovate:
-              icon: renovate.png
-              href: https://git.autostack.ovh/Susu/Homelab-infra/issues?q=Dependency+Dashboard
-              description: Mises à jour des dépendances
+          - Longhorn:
+              icon: longhorn.png
+              href: https://longhorn.autostack.ovh
+              description: Stockage Kubernetes et sauvegardes
+              ping: https://longhorn.autostack.ovh
           - Argo CD:
               icon: argo-cd.png
               href: https://argocd.autostack.ovh
@@ -520,6 +521,12 @@ configMaps:
                 href: https://zerobyte.dev.autostack.ovh
                 description: Sauvegardes fichiers
                 ping: https://zerobyte.dev.autostack.ovh
+            - Databasement:
+                # No icon in dashboard-icons
+                icon: mdi-database-arrow-down
+                href: https://databasement.autostack.ovh
+                description: Sauvegardes PostgreSQL
+                ping: https://databasement.autostack.ovh
           - Network:
             - PiHole:
                 icon: pi-hole.svg

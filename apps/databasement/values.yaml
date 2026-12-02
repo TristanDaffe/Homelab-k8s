@@ -1,0 +1,105 @@
+# Databasement: scheduled pg_dump backups of the Postgres HA cluster
+# (192.168.129.140, user "databasement" = read-only pg_read_all_data role from
+# the Homelab-infra postgresql-ha role, password in its SOPS file).
+# Servers, the storage volume, schedules and retention are set in the web UI
+# and kept in its own SQLite (Longhorn, backed up by Longhorn's jobs), not in
+# the Postgres cluster it backs up.
+# Dumps: zstd, not encrypted, in /backups = NAS Tristan/backups/databasement
+# (StorageClass nas-backups). A dump restores without Databasement:
+#   zstd -d <file> | psql -h 192.168.129.140 -U postgres -d <scratch db>
+# Single container, as the Docker image runs by default: web server, queue
+# worker (ENABLE_QUEUE_WORKER) and scheduler; migrations at start.
+controllers:
+  databasement:
+    containers:
+      app:
+        image:
+          repository: davidcrty/databasement
+          tag: 1.11.0
+        env:
+          APP_URL: https://databasement.autostack.ovh
+          APP_ENV: production
+          APP_DISPLAY_TIMEZONE: Europe/Brussels
+          DB_CONNECTION: sqlite
+          DB_DATABASE: /data/database.sqlite
+          ENABLE_QUEUE_WORKER: "true"
+          # Pod network: requests come from Traefik pods
+          TRUSTED_PROXIES: 10.42.0.0/16
+          LOG_LEVEL: info
+        envFrom:
+          - secretRef:
+              name: databasement-app-key
+        resources:
+          requests: {cpu: 20m, memory: 256Mi}
+          limits: {memory: 1Gi}
+        probes:
+          liveness: &probe {enabled: true, type: HTTP, path: /health}
+          readiness: *probe
+          startup:
+            enabled: true
+            type: HTTP
+            path: /health
+            spec: {periodSeconds: 5, failureThreshold: 60}
+
+defaultPodOptions:
+  # The image runs as 1000 (official chart: runAsUser/fsGroup 1000)
+  securityContext:
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+
+service:
+  app:
+    controller: databasement
+    ports:
+      http:
+        port: 2226
+
+# Admin tool (can restore over the live databases): TinyAuth admin, then
+# Databasement's own login
+ingress:
+  app:
+    className: traefik
+    annotations:
+      traefik.ingress.kubernetes.io/router.middlewares: tinyauth-admin-forwardauth@kubernetescrd
+    hosts:
+      - host: databasement.autostack.ovh
+        paths:
+          - path: /
+            pathType: Prefix
+            service:
+              identifier: app
+              port: http
+
+persistence:
+  data:
+    type: persistentVolumeClaim
+    storageClass: longhorn
+    accessMode: ReadWriteOnce
+    size: 1Gi
+    globalMounts:
+      - path: /data
+  # Local storage volume "/backups" in the UI
+  backups:
+    type: persistentVolumeClaim
+    storageClass: nas-backups
+    accessMode: ReadWriteMany
+    size: 50Gi
+    globalMounts:
+      - path: /backups
+
+# APP_KEY encrypts the credentials stored in the SQLite (database passwords).
+# Infisical /databasement/APP_KEY (base64:..., from php artisan key:generate)
+externalSecrets:
+  app-key:
+    forceRename: databasement-app-key
+    secretStoreRef:
+      kind: ClusterSecretStore
+      name: infisical
+    target:
+      name: databasement-app-key
+    data:
+      - secretKey: APP_KEY
+        remoteRef:
+          key: /databasement/APP_KEY

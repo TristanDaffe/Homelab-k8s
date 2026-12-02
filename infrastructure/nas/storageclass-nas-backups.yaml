@@ -1,0 +1,38 @@
+# Backup destinations on the NAS: //192.168.129.45/Tristan/backups/<namespace>
+# (e.g. backups/databasement). One folder per namespace, created by the
+# controller on first use (subDir template, needs --extra-create-metadata,
+# on in the csi-driver-smb chart). Longhorn's own backups go to
+# backups/longhorn through its backup target, not through this class.
+#
+# Nothing is ever deleted on the NAS: onDelete retain + Retain.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: nas-backups
+  annotations:
+    # Parameters are immutable, see storageclass-nas-media.yaml
+    argocd.argoproj.io/sync-options: Force=true,Replace=true
+provisioner: smb.csi.k8s.io
+parameters:
+  source: //192.168.129.45/Tristan
+  subDir: backups/${pvc.metadata.namespace}
+  onDelete: retain
+  # Credentials: Secret kube-system/nas-smb-credentials (Infisical /nas)
+  csi.storage.k8s.io/provisioner-secret-name: nas-smb-credentials
+  csi.storage.k8s.io/provisioner-secret-namespace: kube-system
+  csi.storage.k8s.io/node-stage-secret-name: nas-smb-credentials
+  csi.storage.k8s.io/node-stage-secret-namespace: kube-system
+reclaimPolicy: Retain
+volumeBindingMode: Immediate
+allowVolumeExpansion: false
+# Owned by 1000:1000 (the apps' user); never a live database here (CIFS
+# locking), only backup files
+mountOptions:
+  - vers=3.1.1
+  - uid=1000
+  - gid=1000
+  - file_mode=0660
+  - dir_mode=0770
+  - nobrl
+  - noperm
+  - iocharset=utf8

@@ -1,0 +1,22 @@
+# SMB account for Longhorn's backup target on the NAS (Infisical folder /nas,
+# same account as nas-smb-credentials). Keys as Longhorn expects them.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: longhorn-backup-cifs
+  namespace: longhorn-system
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: infisical
+  target:
+    name: longhorn-backup-cifs
+    creationPolicy: Owner
+  data:
+    - secretKey: CIFS_USERNAME
+      remoteRef:
+        key: /nas/SMB_USERNAME
+    - secretKey: CIFS_PASSWORD
+      remoteRef:
+        key: /nas/SMB_PASSWORD

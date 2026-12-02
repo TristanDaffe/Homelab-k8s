@@ -29,6 +29,23 @@ defaultSettings:
   nodeDownPodDeletionPolicy: delete-both-statefulset-and-deployment-pod
 
 longhornUI:
-  # No login on the UI: no ingress until Pocket ID / TinyAuth protects it.
-  # kubectl -n longhorn-system port-forward svc/longhorn-frontend 8081:80
   replicas: 1
+
+# The UI has no login of its own and can delete volumes and backups: only
+# behind TinyAuth admin (Pocket ID admin group). No tls section: websecure
+# serves the wildcard certificate
+ingress:
+  enabled: true
+  ingressClassName: traefik
+  host: longhorn.autostack.ovh
+  path: /
+  pathType: Prefix
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: tinyauth-admin-forwardauth@kubernetescrd
+
+# Backups to the NAS over SMB, folder Tristan/backups/longhorn (created by
+# hand). Credentials: Secret longhorn-system/longhorn-backup-cifs (External
+# Secrets, Infisical /nas). Schedules and retention: infrastructure/longhorn-backup
+defaultBackupStore:
+  backupTarget: cifs://192.168.129.45/Tristan/backups/longhorn?cifsOptions=vers=3.1.1,soft
+  backupTargetCredentialSecret: longhorn-backup-cifs

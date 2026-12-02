@@ -51,7 +51,7 @@ spec:
       enabled: true
       minAvailable: 1
 
-    # Dashboard at traefik.autostack.ovh behind TinyAuth (api.dashboard is on
+    # Dashboard at traefik.autostack.ovh behind TinyAuth admin (api.dashboard is on
     # by default). websecure has entrypoint-level TLS, so the route needs no
     # tls section and gets the default wildcard certificate
     ingressRoute:
@@ -61,4 +61,4 @@ spec:
         entryPoints: [websecure]
         middlewares:
           - name: forwardauth
-            namespace: tinyauth-media
+            namespace: tinyauth-admin

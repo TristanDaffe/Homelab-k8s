@@ -1,0 +1,33 @@
+# Longhorn backups to the NAS (backup target set in infrastructure/longhorn).
+# Both jobs are in the "default" group: Longhorn labels every volume created
+# without recurring-job labels with recurring-job-group.longhorn.io/default.
+# Volumes of longhorn-single (Prometheus, Loki: rebuildable) get the empty
+# group "no-backup" instead (StorageClass parameter); the two existing ones
+# were relabelled by hand (no-backup added, default removed).
+# Cron times are UTC: 01:30 UTC = 02:30 (winter) / 03:30 (summer) Brussels.
+# concurrency 1: the NAS sits on a 100 Mb/s link. Backups are incremental.
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: backup-daily
+  namespace: longhorn-system
+spec:
+  task: backup
+  cron: "30 1 * * *"
+  retain: 7
+  concurrency: 1
+  groups: [default]
+  labels: {}
+---
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: backup-weekly
+  namespace: longhorn-system
+spec:
+  task: backup
+  cron: "30 3 * * 0"
+  retain: 4
+  concurrency: 1
+  groups: [default]
+  labels: {}
