@@ -8,7 +8,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/mealie-recipes/mealie
-          tag: v3.31.0
+          tag: v3.32.0
         env:
           PUID: "1000"
           PGID: "1000"
