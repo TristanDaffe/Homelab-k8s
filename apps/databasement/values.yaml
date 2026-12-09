@@ -71,6 +71,20 @@ ingress:
             service:
               identifier: app
               port: http
+  # Remote agents (DevTools) call /api/v1/agent/* with their own token and
+  # can't log in through TinyAuth (it answered their requests with 401). This
+  # path only, without the middleware (the longer path wins in Traefik):
+  # Sanctum agent tokens + the app's throttling of failed agent auth protect it.
+  agent-api:
+    className: traefik
+    hosts:
+      - host: databasement.autostack.ovh
+        paths:
+          - path: /api/v1/agent
+            pathType: Prefix
+            service:
+              identifier: app
+              port: http
 
 persistence:
   data:
