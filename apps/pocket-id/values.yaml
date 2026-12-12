@@ -10,7 +10,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/pocket-id/pocket-id
-          tag: v2.19
+          tag: v3
         # As on Master: run the binary directly (the data is owned by 65532)
         command: [/app/pocket-id]
         env:
@@ -63,6 +63,11 @@ persistence:
     size: 1Gi
     globalMounts:
       - path: /app/data
+  cache:
+    type: emptyDir
+    sizeLimit: 1Gi
+    globalMounts:
+      - path: /app/cache
 
 externalSecrets:
   app:
