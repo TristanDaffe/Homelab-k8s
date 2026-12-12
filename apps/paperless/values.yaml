@@ -82,7 +82,7 @@ controllers:
       app:
         image:
           repository: docker.io/apache/tika
-          tag: 4.2.0
+          tag: 4.3.0
         resources:
           requests: {cpu: 10m, memory: 256Mi}
           limits: {memory: 1Gi}
