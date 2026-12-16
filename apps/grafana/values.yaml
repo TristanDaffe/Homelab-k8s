@@ -28,7 +28,14 @@ controllers:
           requests: {cpu: 20m, memory: 128Mi}
           limits: {memory: 512Mi}
         probes:
-          liveness: &probe {enabled: true, type: HTTP, path: /api/health}
+          # 1 s timeout x3 (chart default) killed it whenever a slow dependency
+          # (nightly Pi-hole DNS outage, busy disk) stalled a request: allow 5 s
+          # per check and ~1 min of failures before a restart.
+          liveness: &probe
+            enabled: true
+            type: HTTP
+            path: /api/health
+            spec: {periodSeconds: 10, timeoutSeconds: 5, failureThreshold: 6}
           readiness: *probe
 
 defaultPodOptions:
