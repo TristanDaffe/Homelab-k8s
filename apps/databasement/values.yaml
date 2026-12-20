@@ -15,7 +15,7 @@ controllers:
       app:
         image:
           repository: davidcrty/databasement
-          tag: 1.12.1
+          tag: 1.12.2
         env:
           APP_URL: https://databasement.autostack.ovh
           APP_ENV: production
