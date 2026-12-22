@@ -281,6 +281,11 @@ configMaps:
                 url: https://photo.autostack.ovh
                 key: {{HOMEPAGE_VAR_IMMICH_API_KEY}}
                 version: 2
+          - Audiobookshelf:
+              icon: audiobookshelf.png
+              href: http://audiobook.home
+              description: Gestionnaire de livres audio
+              ping: http://audiobook.home
 
         - Media-consumption:
           - Media:
