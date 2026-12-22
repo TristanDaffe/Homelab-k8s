@@ -1,3 +1,5 @@
 # Fetched kubeconfigs: cluster-admin credentials, never commit
 *kubeconfig*
 .DS_Store
+CLAUDE.md
+AGENTS.md
