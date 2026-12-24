@@ -33,7 +33,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/linuxserver/radarr
-          tag: 7.0.3
+          tag: 7.1.2
         env: *lsio-env
         resources:
           requests: {cpu: 50m, memory: 256Mi}
