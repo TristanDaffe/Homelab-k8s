@@ -1,0 +1,75 @@
+# ServiceAccount for the hermes VM (192.168.129.126) daily health report.
+# Read-only: the built-in `view` role (namespaced objects, pod logs, no
+# Secrets) plus the cluster-scoped objects and add-on CRDs it needs.
+# Its kubeconfig lives on the hermes VM only (~/.homelab/kubeconfig).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: hermes-health
+  namespace: kube-system
+---
+# Long-lived token (the VM runs from cron, it can't renew a bound token)
+apiVersion: v1
+kind: Secret
+metadata:
+  name: hermes-health-token
+  namespace: kube-system
+  annotations:
+    kubernetes.io/service-account.name: hermes-health
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: health-readonly
+rules:
+  - apiGroups: [""]
+    resources: [nodes, persistentvolumes, namespaces]
+    verbs: [get, list, watch]
+  - apiGroups: [storage.k8s.io]
+    resources: [storageclasses, volumeattachments, csinodes]
+    verbs: [get, list, watch]
+  - apiGroups: [metrics.k8s.io]
+    resources: [nodes, pods]
+    verbs: [get, list]
+  - apiGroups: [apiextensions.k8s.io]
+    resources: [customresourcedefinitions]
+    verbs: [get, list]
+  - apiGroups: [longhorn.io]
+    resources: ["*"]
+    verbs: [get, list, watch]
+  - apiGroups: [argoproj.io]
+    resources: [applications, applicationsets, appprojects]
+    verbs: [get, list, watch]
+  - apiGroups: [cert-manager.io]
+    resources: [certificates, certificaterequests, issuers, clusterissuers]
+    verbs: [get, list, watch]
+  - apiGroups: [external-secrets.io]
+    resources: [externalsecrets, secretstores, clustersecretstores]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: hermes-health-view
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+  - kind: ServiceAccount
+    name: hermes-health
+    namespace: kube-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: hermes-health-readonly
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: health-readonly
+subjects:
+  - kind: ServiceAccount
+    name: hermes-health
+    namespace: kube-system

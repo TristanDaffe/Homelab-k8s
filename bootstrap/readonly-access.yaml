@@ -1,0 +1,20 @@
+# Read-only API access for monitoring agents outside the cluster (the hermes
+# VM's daily health report), see infrastructure/readonly-access.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: readonly-access
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: ssh://git@git.autostack.ovh:222/Susu/Homelab-k8S.git
+    targetRevision: main
+    path: infrastructure/readonly-access
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
