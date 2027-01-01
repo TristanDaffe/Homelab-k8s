@@ -114,6 +114,9 @@ controllers:
           USE_CF_BYPASS: "true"
           EXT_BYPASSER_URL: http://flaresolverr:8191
           PRIORITIZE_WELIB: "True"
+        envFrom:
+          - secretRef:
+              name: shelfmark
         # Starts its own Chrome to get past Cloudflare: 512Mi was OOM-killed
         resources:
           requests: {cpu: 20m, memory: 256Mi}
@@ -143,6 +146,9 @@ controllers:
           CUSTOM_DNS: google
           USE_DOH: "true"
           BOOK_LANGUAGE: fr
+        envFrom:
+          - secretRef:
+              name: shelfmark-maman
         # Starts its own Chrome to get past Cloudflare: 512Mi was OOM-killed
         resources:
           requests: {cpu: 20m, memory: 256Mi}
@@ -362,3 +368,29 @@ persistence:
       shelfmark-maman:
         app:
           - {path: /books, subPath: books-maman/downloads}
+
+# SHELFMARK_API_KEY (API access without a browser session, acts as admin):
+# one key per instance, Infisical /shelfmark and /shelfmark-maman
+externalSecrets:
+  shelfmark:
+    forceRename: shelfmark
+    secretStoreRef:
+      kind: ClusterSecretStore
+      name: infisical
+    target:
+      name: shelfmark
+    data:
+      - secretKey: SHELFMARK_API_KEY
+        remoteRef:
+          key: /shelfmark/SHELFMARK_API_KEY
+  shelfmark-maman:
+    forceRename: shelfmark-maman
+    secretStoreRef:
+      kind: ClusterSecretStore
+      name: infisical
+    target:
+      name: shelfmark-maman
+    data:
+      - secretKey: SHELFMARK_API_KEY
+        remoteRef:
+          key: /shelfmark-maman/SHELFMARK_API_KEY
